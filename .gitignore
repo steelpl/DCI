@@ -1,0 +1,5 @@
+examples/output/
+*.asv
+*.mat
+!tests/*.mat
+.DS_Store
