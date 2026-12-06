@@ -1,5 +1,5 @@
 function [DCI, maxDCI, deltaDCI, info] = dci(R, p, varargin)
-%DCI  Sign agreement of significant results across several datasets.
+%DCI  Data Concurrence Index across several datasets.
 %
 %   [DCI, maxDCI, deltaDCI] = dci(R, p) combines a statistic R (for
 %   example a correlation or a trend) and its p-value p, estimated
@@ -46,7 +46,14 @@ function [DCI, maxDCI, deltaDCI, info] = dci(R, p, varargin)
 %
 %   See also DCI_CORR, DCI_LOAD_STACK.
 
-% Original formulation: c3plot_Ovr_R_WT_DCI.m (S. Kim, 2021, TPW_3hourly).
+% References
+%   Anabalon, A., & Sharma, A. (2017). Earth's Future, 5, 905-917.
+%     https://doi.org/10.1002/2016EF000499
+%   Kim, S., Anabalon, A., & Sharma, A. (2021). Journal of
+%     Hydrometeorology, 22(1), 231-244. https://doi.org/10.1175/JHM-D-20-0059.1
+%   Kim, S., Sharma, A., Wasko, C., & Nathan, R. (2022). Earth's Future,
+%     10(2), e2021EF002473. https://doi.org/10.1029/2021EF002473
+%   Study code: legacy/c3plot_Ovr_R_WT_DCI.m (TPW_3hourly, 2021).
 
 opt = parse_options(R, varargin{:});
 dim = opt.Dim;

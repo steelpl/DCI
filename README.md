@@ -1,18 +1,48 @@
-# DCI: sign agreement of significant results across datasets
+# DCI: Data Concurrence Index
 
-MATLAB functions for the DCI used in the 2021 TPW_3hourly analysis
-(`legacy/c3plot_Ovr_R_WT_DCI.m`), where the correlation between total
+MATLAB functions for the Data Concurrence Index (DCI), which measures how
+consistently several datasets show a statistically significant result of the
+same sign at each grid cell. The index was introduced by Anabalon and Sharma
+(2017) for evapotranspiration trends, extended with the NS/ND bound in Kim et
+al. (2021), and applied to total precipitable water in Kim et al. (2022). This
+repository is a cleaned version of the 2021 study code for Kim et al. (2022)
+(`legacy/c3plot_Ovr_R_WT_DCI.m`), in which the correlation between total
 precipitable water (W) and 2 m dew point was estimated separately from five
-products (MERRA2, ERA5, JRA55, NCEP, AIRS) and combined into one agreement map.
-The code works for any per-dataset statistic with a p-value (correlation,
-trend slope, difference in means) on any grid.
+products (MERRA2, ERA5, JRA55, NCEP, AIRS) and combined into one map. The
+functions accept any per-dataset statistic with a p-value (trend slope,
+correlation, difference in means) on any grid.
 
-The acronym is not expanded in the source script. Confirm its full name and
-the reference to cite before using it in a manuscript.
+## Source publications
+
+Please cite the method papers when using DCI, and Kim et al. (2022) when
+referring to the precipitable water application.
+
+1. Anabalon, A., & Sharma, A. (2017). On the divergence of potential and actual
+   evapotranspiration trends: An assessment across alternate global datasets.
+   *Earth's Future*, 5, 905-917. https://doi.org/10.1002/2016EF000499
+   (introduces DCI for trends across alternate evapotranspiration datasets)
+2. Kim, S., Anabalon, A., & Sharma, A. (2021). An assessment of concurrency in
+   evapotranspiration trends across multiple global datasets. *Journal of
+   Hydrometeorology*, 22(1), 231-244. https://doi.org/10.1175/JHM-D-20-0059.1
+   (DCI with NS/ND as its upper bound and NS/ND - |DCI| as the conflict
+   measure; trends from the two-sided Seasonal Kendall test with Theil-Sen
+   slopes, alpha = 0.05)
+3. Kim, S., Sharma, A., Wasko, C., & Nathan, R. (2022). Linking total
+   precipitable water to precipitation extremes globally. *Earth's Future*,
+   10(2), e2021EF002473. https://doi.org/10.1029/2021EF002473
+   (DCI of monthly W trends from AIRS, MERRA2, ERA5, JRA55 and NCEP; study
+   code in `legacy/`)
+
+In the papers above DCI is applied to trend significance. The study code of Kim et
+al. (2022) also applied it to the W-dew point correlation. The names maxDCI and deltaDCI
+follow the variable names in that code; Kim et al. (2021) write them as NS/ND
+and NS/ND - |DCI|.
 
 ## Definition
 
-For ND datasets at one grid cell, each with statistic R_i and p-value p_i:
+Following Anabalon and Sharma (2017) and Kim et al. (2021), for ND datasets at
+one grid cell, each with statistic R_i (e.g. a trend slope ST_i) and p-value
+p_i:
 
 ```
 h_i      = 1 if p_i < alpha, else 0           (alpha = 0.05 by default)
@@ -28,7 +58,8 @@ deltaDCI = maxDCI - |DCI| = 2 * min(NPos, NNeg) / ND
 | maxDCI   | Fraction of datasets with a significant result; the largest abs(DCI) possible with these results. | 4 significant: maxDCI = 0.8 |
 | deltaDCI | Part of maxDCI lost to sign conflict among significant results. 0 means no conflict. | 3 positive, 1 negative: deltaDCI = 0.4 |
 
-In the 2021 script these were Fig. 1a (maxDCI), 1b (DCI) and 1c (deltaDCI).
+In the 2021 study code these were labelled Fig. 1a (maxDCI), 1b (DCI) and
+1c (deltaDCI).
 
 ## Quick start
 
@@ -40,7 +71,7 @@ addpath('path/to/DCI')
 
 % From time series: W and T are nr x nc x nt stacks for one product
 [R(:,:,k), p(:,:,k)] = dci_corr(W, T);            % pairwise Pearson
-[R(:,:,k), p(:,:,k)] = dci_corr(W, (1:nt)');      % trend significance
+[R(:,:,k), p(:,:,k)] = dci_corr(W, (1:nt)');      % OLS trend significance
 [R(:,:,k), p(:,:,k)] = dci_corr(W, P, 'Mask', P > 1 & T > 273.15);
 
 % From saved Rall/pall files (as written by b5cal_Ovr_R_WT.m)
@@ -99,6 +130,12 @@ NaN R, NaN p and exact zeros). Points found in the 2021 scripts:
 3. `alpha = 0.05` was fixed; it is now an option.
 
 ## Points to consider before interpretation
+
+- The published DCI maps use non-parametric trend tests (Seasonal Kendall with
+  Theil-Sen slopes in Kim et al., 2021). `dci_corr(W, time)` gives the
+  parametric OLS trend test instead. To reproduce the papers, compute the
+  slope sign and p-value with a Mann-Kendall or Seasonal Kendall routine (e.g.
+  `sktt.m` in the 2021 project folder) and pass them to `dci`.
 
 - p-values from `corr` assume independent samples. Three-hourly or daily W and
   dew point are strongly autocorrelated, so p is too small and maxDCI is

@@ -1,0 +1,61 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the method papers listed under references."
+title: "DCI: Data Concurrence Index (MATLAB)"
+type: software
+authors:
+  - family-names: Kim
+    given-names: Seokhyeon
+    orcid: "https://orcid.org/0000-0002-1819-8022"
+repository-code: "https://github.com/steelpl/DCI"
+keywords:
+  - data concurrence index
+  - multi-dataset agreement
+  - trend significance
+  - precipitable water
+references:
+  - type: article
+    title: "On the divergence of potential and actual evapotranspiration trends: An assessment across alternate global datasets"
+    authors:
+      - family-names: Anabalón
+        given-names: Alfonso
+      - family-names: Sharma
+        given-names: Ashish
+    journal: "Earth's Future"
+    volume: 5
+    start: 905
+    end: 917
+    year: 2017
+    doi: "10.1002/2016EF000499"
+  - type: article
+    title: "An assessment of concurrency in evapotranspiration trends across multiple global datasets"
+    authors:
+      - family-names: Kim
+        given-names: Seokhyeon
+      - family-names: Anabalón
+        given-names: Alfonso
+      - family-names: Sharma
+        given-names: Ashish
+    journal: "Journal of Hydrometeorology"
+    volume: 22
+    issue: 1
+    start: 231
+    end: 244
+    year: 2021
+    doi: "10.1175/JHM-D-20-0059.1"
+  - type: article
+    title: "Linking total precipitable water to precipitation extremes globally"
+    authors:
+      - family-names: Kim
+        given-names: Seokhyeon
+      - family-names: Sharma
+        given-names: Ashish
+      - family-names: Wasko
+        given-names: Conrad
+      - family-names: Nathan
+        given-names: Rory
+    journal: "Earth's Future"
+    volume: 10
+    issue: 2
+    start: e2021EF002473
+    year: 2022
+    doi: "10.1029/2021EF002473"
