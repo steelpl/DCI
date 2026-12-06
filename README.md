@@ -159,3 +159,7 @@ run('tests/run_tests.m')
 
 Tested in GNU Octave 8.4: 30 checks pass, including equality with the 2021
 block and Pearson/Spearman r and p against SciPy 1.18. Not yet run in MATLAB.
+
+## License
+
+MIT License. See [LICENSE](LICENSE).
