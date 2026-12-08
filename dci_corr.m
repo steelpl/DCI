@@ -20,10 +20,11 @@ function [R, p, n] = dci_corr(X, Y, varargin)
 %              NaN.
 %
 %   The p-value uses the t distribution with n - 2 degrees of freedom,
-%   as MATLAB corr does for Pearson. For Spearman the same approximation
-%   is applied to the rank correlation (MATLAB corr uses exact
-%   permutation p-values for small samples without ties, so p can differ
-%   slightly for n below about 10). Only base functions are used; the
+%   as MATLAB corr does for Pearson (agreement to 1e-13 in checks). For
+%   Spearman the same approximation is applied to the rank correlation.
+%   MATLAB corr uses other p-value methods for small samples and for data
+%   without ties, so Spearman p can differ (checks: up to 0.0009 at n = 60
+%   without ties, 0.025 at n = 8). Only base functions are used; the
 %   Statistics Toolbox is not required.
 %
 %   See also DCI.

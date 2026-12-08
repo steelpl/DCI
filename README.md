@@ -1,5 +1,7 @@
 # DCI: Data Concurrence Index
 
+[![Open in MATLAB Online](https://www.mathworks.com/images/responsive/global/open-in-matlab-online.svg)](https://matlab.mathworks.com/open/github/v1?repo=steelpl/DCI&file=examples/example_synthetic_map.m)
+
 MATLAB functions for the Data Concurrence Index (DCI), which measures how
 consistently several datasets show a statistically significant result of the
 same sign at each grid cell. The index was introduced by Anabalon and Sharma
@@ -63,6 +65,31 @@ In the 2021 study code these were labelled Fig. 1a (maxDCI), 1b (DCI) and
 
 ## Quick start
 
+### In the browser (MATLAB Online)
+
+1. Click **Open in MATLAB Online** above.
+2. Sign in with a MathWorks account (a free account is enough) and accept
+   cloning the repository.
+3. `examples/example_synthetic_map.m` opens in the editor. Click **Run**. The
+   figure appears and is saved to `examples/output/example_synthetic_map.png`.
+4. Optionally run `examples/example_basic.m` (hand-checkable table) or
+   `run('tests/run_tests.m')`.
+
+No toolbox is needed. The free MATLAB Online basic version allows 20 hours a
+month, 15 minutes of continuous computation and 15 minutes idle time, which is
+far more than the examples need (about 20 s for the map example).
+
+### On a local MATLAB
+
+```matlab
+% clone or download the repository, then from its root folder
+run('examples/example_synthetic_map.m')
+run('examples/example_basic.m')
+run('tests/run_tests.m')
+```
+
+### Using the functions
+
 ```matlab
 addpath('path/to/DCI')
 
@@ -97,7 +124,7 @@ files = strcat('R_WD_', {'MERRA2','ERA5','JRA55','NCEP','AIRS'}, '.mat');
 
 `examples/example_synthetic_map.m`: five synthetic products, one with the
 opposite sign in the box 10S to 30N, 60E to 150E and one without data poleward
-of 60 degrees (black in the Octave rendering, grey in MATLAB).
+of 60 degrees (grey). Rendered in MATLAB R2025b.
 
 ![Synthetic example](docs/example_synthetic_map.png)
 
@@ -117,8 +144,10 @@ deltaDCI = 0.4. With `MissingMode = 'strict'` the polar cells are NaN; with
 
 ## Differences from the 2021 script
 
-`dci(R, p)` reproduces the 2021 DCI block exactly (tested on random stacks with
-NaN R, NaN p and exact zeros). Points found in the 2021 scripts:
+`dci(R, p)` reproduces the 2021 DCI block to round-off: on a random
+180 x 360 x 5 stack with NaN R, NaN p and exact zeros, maxDCI is identical and
+DCI and deltaDCI differ by at most 1.1e-16 (3/5 against (1/5)*3). Points found
+in the 2021 scripts:
 
 1. `c3plot_Ovr_R_WT_DCI.m` loads `R_WT_<product>.mat`, while
    `b5cal_Ovr_R_WT.m` saves `R_WD_<product>.mat`. Missing files were skipped
@@ -136,7 +165,6 @@ NaN R, NaN p and exact zeros). Points found in the 2021 scripts:
   parametric OLS trend test instead. To reproduce the papers, compute the
   slope sign and p-value with a Mann-Kendall or Seasonal Kendall routine (e.g.
   `sktt.m` in the 2021 project folder) and pass them to `dci`.
-
 - p-values from `corr` assume independent samples. Three-hourly or daily W and
   dew point are strongly autocorrelated, so p is too small and maxDCI is
   inflated. Consider an effective sample size or prewhitening before counting
@@ -145,20 +173,40 @@ NaN R, NaN p and exact zeros). Points found in the 2021 scripts:
   dataset are significant by chance. A field-significance or FDR control
   (e.g. Benjamini-Hochberg on each dataset) would make maxDCI more defensible.
 - Reanalyses share assimilated observations, and AIRS radiances are assimilated
-  in several of them (e.g. ERA5, MERRA-2),
-  so the datasets are not independent. Agreement measures consistency
-  among products, not independent confirmation.
+  in several of them (e.g. ERA5, MERRA-2), so the datasets are not
+  independent. Agreement measures consistency among products, not independent
+  confirmation.
 
 ## Requirements and testing
 
-MATLAB R2016b or later (implicit expansion) or GNU Octave. No toolboxes.
+MATLAB R2016b or later (implicit expansion) or GNU Octave. No toolbox is
+required: `matlab.codetools.requiredFilesAndProducts` lists MATLAB only for
+`dci.m`, `dci_corr.m`, `dci_load_stack.m`, `dci_cmap.m`, the three examples and
+`tests/run_tests.m`. Only the reference script
+`legacy/c3plot_Ovr_R_WT_DCI.m` needs the Mapping Toolbox (and `cbrewer` and
+`pdfprint`, not included); it is kept for comparison and is not on any run path.
 
 ```matlab
 run('tests/run_tests.m')
 ```
 
-Tested in GNU Octave 8.4: 30 checks pass, including equality with the 2021
-block and Pearson/Spearman r and p against SciPy 1.18. Not yet run in MATLAB.
+Checks in MATLAB R2025b Update 5 (Windows, December 2026) and GNU Octave 8.4:
+
+| Check | Result |
+|-------|--------|
+| `tests/run_tests.m` | 30 of 30 pass in both (0.8 s in MATLAB) |
+| `dci` vs 2021 block, 180 x 360 x 5 random stack | maxDCI identical; DCI, deltaDCI max abs diff 1.1e-16 |
+| `dci_corr` Pearson vs `corr` (Statistics Toolbox), n = 60 and 8, with NaN | r 2.8e-16, p 3.9e-14 |
+| `dci_corr` Spearman vs `corr`, data with ties | r 2.2e-16, p 3.6e-15 (n = 60), 0.025 (n = 8) |
+| `dci_corr` Spearman vs `corr`, no ties | r 1.1e-16, p 0.0009 (n = 60), 0.024 (n = 8) |
+| Pearson and Spearman r and p vs SciPy 1.18 | r to 1e-12, p to 1e-8 (relative) |
+| `example_basic.m` / `example_synthetic_map.m` run time | 0.2 s / 18 s (MATLAB -batch, desktop PC) |
+
+Pearson results equal MATLAB `corr`. Spearman correlations are identical, but
+the p-values use the t approximation throughout, while MATLAB `corr` uses other
+p-value methods for small samples and for data without ties. Near alpha = 0.05
+this can change the significance of a few cells; use Pearson, or pass p-values
+from `corr` to `dci`, if exact agreement with MATLAB is needed.
 
 ## License
 
