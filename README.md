@@ -14,6 +14,14 @@ products (MERRA2, ERA5, JRA55, NCEP, AIRS) and combined into one map. The
 functions accept any per-dataset statistic with a p-value (trend slope,
 correlation, difference in means) on any grid.
 
+![DCI overview](docs/dci_overview.png)
+
+*(a) Each dataset gives a significant positive (+), significant negative (-)
+or non-significant result at a grid cell. maxDCI is the share of significant
+datasets, DCI is their net sign, and deltaDCI is the part of maxDCI lost to
+sign conflict. (b, c) DCI and deltaDCI for five synthetic products, one of
+which reverses sign inside the dashed box. Drawn by `docs/make_readme_figure.m`.*
+
 ## Source publications
 
 Please cite the method papers when using DCI, and Kim et al. (2022) when
@@ -119,6 +127,7 @@ files = strcat('R_WD_', {'MERRA2','ERA5','JRA55','NCEP','AIRS'}, '.mat');
 | `examples/example_from_files.m` | The 2021 workflow (TPW vs dew point) with the new functions. Set `dataDir`. |
 | `legacy/` | Original 2021 script and its DCI block as a function, used only for the equivalence test. |
 | `tests/run_tests.m` | 30 checks. |
+| `docs/make_readme_figure.m` | Draws the overview figure at the top of this README. |
 
 ## Example output
 
